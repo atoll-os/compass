@@ -7,5 +7,6 @@ import declination from './unit/declination.test.ts';
 import position from './unit/position.test.ts';
 import screen from './unit/screen.test.ts';
 import steadiness from './unit/steadiness.test.ts';
+import trust from './unit/trust.test.ts';
 
-run({ angles, announcer, declination, position, screen, steadiness });
+run({ angles, announcer, declination, position, screen, steadiness, trust });

@@ -15,6 +15,8 @@ import { shortPoint } from '../core/words.ts';
 
 /** The sensor's noise: less than this does not move the dial. */
 const DEAD_BAND = 0.3;
+/** Once round the figure of eight. */
+const EIGHT_MS = 4000;
 const NATURAL = 320;
 const MINIMUM = 180;
 
@@ -40,6 +42,8 @@ function polygon(...corners: [number, number][]): Gsk.Path {
   return builder.to_path();
 }
 
+const EIGHT_REST = 0.16;
+
 export class Dial extends Gtk.Widget {
   static {
     GObject.registerClass({ GTypeName: 'CompassDial', CssName: 'compass-dial' }, Dial);
@@ -53,6 +57,10 @@ export class Dial extends Gtk.Widget {
   #mark: number | null = null;
   #tick = 0;
   #last = 0;
+  #eight = false;
+  #eightTick = 0;
+  /** Where on the eight the phone is, 0 to 1. At rest it is where it covers neither the crossing nor the arrow. */
+  #eightAt = EIGHT_REST;
   #rose: { key: string; texture: Gdk.Texture } | null = null;
   readonly #style = Adw.StyleManager.get_default();
 
@@ -72,7 +80,8 @@ export class Dial extends Gtk.Widget {
     this.#heading = heading;
     if (heading === null || first || !this.#animated()) {
       this.#stop();
-      if (heading !== null) this.#shown = heading;
+      // without a heading it does not stay at the last one
+      this.#shown = heading ?? 0;
       this.queue_draw();
     } else if (!this.#tick) {
       this.#last = 0;
@@ -85,6 +94,29 @@ export class Dial extends Gtk.Widget {
     if (mark === this.#mark) return;
     this.#mark = mark;
     this.queue_draw();
+  }
+
+  /** Show, over a faint rose, how to move the phone. */
+  setEight(on: boolean): void {
+    if (on === this.#eight) return;
+    this.#eight = on;
+    this.#runEight();
+    this.queue_draw();
+  }
+
+  #runEight(): void {
+    if (this.#eightTick) this.remove_tick_callback(this.#eightTick);
+    this.#eightTick = 0;
+    this.#eightAt = EIGHT_REST;
+    if (!this.#eight || !this.get_mapped() || !this.#animated()) return;
+    let start = 0;
+    this.#eightTick = this.add_tick_callback((_widget, clock) => {
+      const time = clock.get_frame_time() / 1000;
+      start ||= time;
+      this.#eightAt = (EIGHT_REST + (time - start) / EIGHT_MS) % 1;
+      this.queue_draw();
+      return true;
+    });
   }
 
   #animated(): boolean {
@@ -109,11 +141,17 @@ export class Dial extends Gtk.Widget {
     this.#tick = 0;
   }
 
+  override vfunc_map(): void {
+    super.vfunc_map();
+    this.#runEight();
+  }
+
   override vfunc_unmap(): void {
     // the clock of a hidden window stands still: go on from the newest reading when it comes back
     this.#stop();
     if (this.#heading !== null) this.#shown = this.#heading;
     super.vfunc_unmap();
+    this.#runEight();
   }
 
   override vfunc_get_request_mode(): Gtk.SizeRequestMode {
@@ -147,7 +185,7 @@ export class Dial extends Gtk.Widget {
     snapshot.save();
     snapshot.rotate(-this.#shown);
     const rose = this.#texture(radius, dark, contrast);
-    if (this.#heading === null) snapshot.push_opacity(contrast ? 0.6 : 0.35);
+    if (this.#heading === null) snapshot.push_opacity(this.#eight ? 0.12 : contrast ? 0.6 : 0.35);
     if (rose)
       snapshot.append_scaled_texture(
         rose,
@@ -164,13 +202,58 @@ export class Dial extends Gtk.Widget {
     }
     snapshot.restore();
 
+    if (this.#eight) this.#paintEight(snapshot, radius, accent, dark, contrast);
     // the pointer stands still: this is where the top of the screen points
-    const tip = -radius + 3;
-    snapshot.append_fill(
-      polygon([0, tip], [-10, tip - 15], [10, tip - 15]),
-      Gsk.FillRule.WINDING,
-      this.get_color(),
-    );
+    else if (this.#heading !== null) {
+      const tip = -radius + 3;
+      snapshot.append_fill(
+        polygon([0, tip], [-10, tip - 15], [10, tip - 15]),
+        Gsk.FillRule.WINDING,
+        this.get_color(),
+      );
+    }
+    snapshot.restore();
+  }
+
+  /** A lying figure of eight, the way along it, and a phone on it that turns as it goes. */
+  #paintEight(snapshot: Gtk.Snapshot, r: number, accent: Gdk.RGBA, dark: boolean, contrast: boolean): void {
+    const at = (t: number): [number, number] => [
+      r * 0.66 * Math.sin(2 * Math.PI * t),
+      -r * 0.3 * Math.sin(4 * Math.PI * t),
+    ];
+    const builder = Gsk.PathBuilder.new();
+    builder.move_to(...at(0));
+    for (let i = 1; i < 96; i++) builder.line_to(...at(i / 96));
+    builder.close();
+    const line = new Gsk.Stroke(r * 0.03);
+    const color = this.get_color();
+    // together, so that the arrow does not show through the line
+    snapshot.push_opacity(contrast ? 0.8 : 0.45);
+    snapshot.append_stroke(builder.to_path(), line, color);
+
+    // the arrow, on the other loop
+    const [x, y] = at(0.57);
+    const [toX, toY] = at(0.58);
+    snapshot.save();
+    snapshot.translate(point(x, y));
+    snapshot.rotate((Math.atan2(toY - y, toX - x) * 180) / Math.PI);
+    const tip = r * 0.07;
+    snapshot.append_fill(polygon([tip, 0], [-tip, -tip], [-tip, tip]), Gsk.FillRule.WINDING, color);
+    snapshot.restore();
+    snapshot.pop();
+
+    snapshot.save();
+    snapshot.translate(point(...at(this.#eightAt)));
+    snapshot.rotate(35 * Math.sin(2 * Math.PI * this.#eightAt));
+    const phone = (width: number, height: number, corner: number, fill: Gdk.RGBA) => {
+      const box = new Gsk.RoundedRect();
+      box.init_from_rect(rect(-width / 2, -height / 2, width, height), corner);
+      const path = Gsk.PathBuilder.new();
+      path.add_rounded_rect(box);
+      snapshot.append_fill(path.to_path(), Gsk.FillRule.WINDING, fill);
+    };
+    phone(r * 0.24, r * 0.42, r * 0.045, accent);
+    phone(r * 0.18, r * 0.34, r * 0.02, rgba(dark ? '#1e1e1e' : '#ffffff'));
     snapshot.restore();
   }
 

@@ -121,23 +121,41 @@ class Desktop:
         wait(name, lambda: self.system.name_has_owner(name))
         return child
 
-    def sensor(self, has=True, heading=-1.0, claim=""):
-        """iio-sensor-proxy; `claim` is what ClaimCompass runs."""
+    def sensor(self, has=True, heading=-1.0, claim="", accuracy=None):
+        """iio-sensor-proxy; `claim` is what ClaimCompass runs. Without `accuracy` it is one that has no such property."""
         child = self._service(SENSOR, "/net/hadess/SensorProxy", SENSOR)
         root = dbus.Interface(self.system.get_object(SENSOR, "/net/hadess/SensorProxy"), MOCK)
         root.AddObject(
             SENSOR_PATH,
             SENSOR_IF,
-            dbus.Dictionary({"HasCompass": dbus.Boolean(has), "CompassHeading": dbus.Double(heading)}, signature="sv"),
+            dbus.Dictionary(
+                {
+                    "HasCompass": dbus.Boolean(has),
+                    "CompassHeading": dbus.Double(heading),
+                    **({} if accuracy is None else {"CompassAccuracy": dbus.Int32(accuracy)}),
+                },
+                signature="sv",
+            ),
             [("ClaimCompass", "", "", claim), ("ReleaseCompass", "", "", "")],
         )
         self.compass = self.system.get_object(SENSOR, SENSOR_PATH)
         return child
 
-    def turn_to(self, heading):
-        self.compass.UpdateProperties(
-            SENSOR_IF, dbus.Dictionary({"CompassHeading": dbus.Double(heading)}, signature="sv"), dbus_interface=MOCK
-        )
+    def late_sensor(self, heading, accuracy=-1):
+        """One that answers the claim with the first reading; `measure` is a reading."""
+        script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "late_sensor.py")
+        self._start([sys.executable, "-B", script, SENSOR, SENSOR_PATH, SENSOR_IF, str(heading), str(accuracy)], "mock.log")
+        wait(SENSOR, lambda: self.system.name_has_owner(SENSOR))
+        self.late = dbus.Interface(self.system.get_object(SENSOR, SENSOR_PATH, introspect=False), "test.Late")
+
+    def measure(self, heading, accuracy=-1):
+        self.late.Measure(dbus.Double(heading), dbus.Int32(accuracy))
+
+    def turn_to(self, heading, accuracy=None):
+        values = {"CompassHeading": dbus.Double(heading)}
+        if accuracy is not None:
+            values["CompassAccuracy"] = dbus.Int32(accuracy)
+        self.compass.UpdateProperties(SENSOR_IF, dbus.Dictionary(values, signature="sv"), dbus_interface=MOCK)
 
     def calls(self):
         """The claims and releases so far, in order."""
