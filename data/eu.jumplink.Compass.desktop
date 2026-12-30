@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Compass
+Name[de]=Kompass
+Comment=See where you are facing
+Comment[de]=Sehen, wohin du schaust
+Exec=atoll-compass
+Icon=eu.jumplink.Compass
+Terminal=false
+Categories=Utility;GTK;
+Keywords=north;heading;direction;bearing;magnetic;position;altitude;
+Keywords[de]=Norden;Richtung;Himmelsrichtung;Peilung;Magnet;Position;Höhe;Kompass;
+StartupNotify=true
+StartupWMClass=eu.jumplink.Compass
+X-Purism-FormFactor=Workstation;Mobile;

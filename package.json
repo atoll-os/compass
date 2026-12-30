@@ -1,0 +1,115 @@
+{
+  "name": "atoll-compass",
+  "version": "0.1.0",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "description": "Compass for phones and tablets: which way you are facing, by magnetic or true north. GTK 4 and libadwaita on GJS via gjsify.",
+  "main": "src/window/main.ts",
+  "scripts": {
+    "check": "gjsify tsc --noEmit && node dev/check-i18n.mjs",
+    "format": "gjsify format --write .",
+    "format:check": "gjsify format --check .",
+    "lint": "gjsify lint .",
+    "build": "gjsify run i18n:compile && gjsify build src/window/main.ts --app gjs --outfile dist/compass.gjs.mjs",
+    "start": "gjsify run dist/compass.gjs.mjs",
+    "test": "gjsify test",
+    "test:window": "tests/window/run.sh",
+    "package": "node scripts/package.mjs",
+    "i18n:extract": "./dev/i18n.sh extract",
+    "i18n:compile": "./dev/i18n.sh compile"
+  },
+  "gjsify": {
+    "excludeGlobals": [
+      "document",
+      "navigator",
+      "HTMLElement",
+      "location",
+      "Image",
+      "HTMLCanvasElement",
+      "HTMLImageElement",
+      "FontFace",
+      "matchMedia",
+      "MutationObserver",
+      "ResizeObserver",
+      "IntersectionObserver"
+    ],
+    "test": {
+      "entry": "tests/test.mts",
+      "outdir": "dist",
+      "runtimes": [
+        "gjs",
+        "node"
+      ]
+    },
+    "ship": {
+      "appId": "eu.jumplink.Compass",
+      "binaryName": "atoll-compass",
+      "kind": "app",
+      "name": "Compass",
+      "channel": "web",
+      "localeDir": "dist/locale",
+      "bundle": "dist/compass.gjs.mjs",
+      "app": {
+        "linux": "gjs"
+      },
+      "maintainer": "Pascal Garber <pascal@artandcode.studio>",
+      "developer": {
+        "id": "eu.jumplink",
+        "name": "The Atoll authors"
+      },
+      "summary": "See where you are facing",
+      "description": "Compass shows which way your phone or tablet points, by magnetic or true north.",
+      "license": {
+        "project": "GPL-3.0-or-later"
+      },
+      "icon": "data/icons",
+      "metainfo": "data/eu.jumplink.Compass.metainfo.xml",
+      "homepageUrl": "https://github.com/atoll-os/compass",
+      "categories": [
+        "Utility"
+      ],
+      "contentRating": "oars-1.1",
+      "depends": {
+        "deb": [
+          "gir1.2-gtk-4.0",
+          "gir1.2-adw-1"
+        ],
+        "rpm": [
+          "gtk4",
+          "libadwaita"
+        ]
+      },
+      "typelibPackages": {
+        "Priel-0": {
+          "deb": "gir1.2-priel-0"
+        }
+      }
+    }
+  },
+  "dependencies": {
+    "@atoll-os/priel": "0.0.9",
+    "@gjsify/adwaita-app": "0.66.5"
+  },
+  "devDependencies": {
+    "@girs/adw-1": "5.4.0",
+    "@girs/gdk-4.0": "5.4.0",
+    "@girs/gio-2.0": "5.4.0",
+    "@girs/gjs": "5.4.0",
+    "@girs/glib-2.0": "5.4.0",
+    "@girs/gobject-2.0": "5.4.0",
+    "@girs/graphene-1.0": "5.4.0",
+    "@girs/gsk-4.0": "5.4.0",
+    "@girs/gtk-4.0": "5.4.0",
+    "@girs/pango-1.0": "5.4.0",
+    "@gjsify/cli": "0.66.5",
+    "@gjsify/node-globals": "0.66.5",
+    "@gjsify/rolldown-native": "0.66.5",
+    "@gjsify/runtime": "0.66.5",
+    "@gjsify/unit": "0.66.5",
+    "@types/node": "^26.1.2",
+    "oxfmt": "^0.64.0",
+    "oxlint": "^1.79.0",
+    "typescript": "^6.0.3"
+  }
+}

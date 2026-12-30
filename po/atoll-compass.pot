@@ -1,0 +1,321 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the atoll-compass package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: atoll-compass\n"
+"Report-Msgid-Bugs-To: https://github.com/atoll-os/compass/issues\n"
+"POT-Creation-Date: 2026-12-30 09:24+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. TRANSLATORS: the points of the compass, as short as a compass has them.
+#: src/core/position.ts:37 src/core/words.ts:8
+msgid "N"
+msgstr ""
+
+#: src/core/position.ts:37 src/core/words.ts:8
+msgid "S"
+msgstr ""
+
+#: src/core/position.ts:38 src/core/words.ts:8
+msgid "E"
+msgstr ""
+
+#: src/core/position.ts:38 src/core/words.ts:8
+msgid "W"
+msgstr ""
+
+#: src/core/position.ts:44
+msgid "100 m"
+msgstr ""
+
+#: src/core/position.ts:44
+msgid "1 km"
+msgstr ""
+
+#: src/core/position.ts:44
+msgid "10 km"
+msgstr ""
+
+#: src/core/position.ts:45
+msgid ""
+"Rounded to about {distance}. Compass does not store or send your position."
+msgstr ""
+
+#: src/core/position.ts:50
+msgid "Unknown"
+msgstr ""
+
+#: src/core/position.ts:51
+msgid "About {metres} m"
+msgstr ""
+
+#: src/core/words.ts:8
+msgid "NE"
+msgstr ""
+
+#: src/core/words.ts:8
+msgid "SE"
+msgstr ""
+
+#: src/core/words.ts:8
+msgid "SW"
+msgstr ""
+
+#: src/core/words.ts:8
+msgid "NW"
+msgstr ""
+
+#: src/core/words.ts:14
+msgid "North"
+msgstr ""
+
+#: src/core/words.ts:15
+msgid "North-East"
+msgstr ""
+
+#: src/core/words.ts:16
+msgid "East"
+msgstr ""
+
+#: src/core/words.ts:17
+msgid "South-East"
+msgstr ""
+
+#: src/core/words.ts:18
+msgid "South"
+msgstr ""
+
+#: src/core/words.ts:19
+msgid "South-West"
+msgstr ""
+
+#: src/core/words.ts:20
+msgid "West"
+msgstr ""
+
+#: src/core/words.ts:21
+msgid "North-West"
+msgstr ""
+
+#: src/core/words.ts:27
+msgid "{direction}, {degrees} degrees"
+msgstr ""
+
+#: src/core/words.ts:36
+msgid "Straight ahead"
+msgstr ""
+
+#: src/core/words.ts:37
+msgid "Behind you"
+msgstr ""
+
+#: src/core/words.ts:38
+msgid "{degrees}° to the right"
+msgstr ""
+
+#: src/core/words.ts:38
+msgid "{degrees}° to the left"
+msgstr ""
+
+#. TRANSLATORS: how far magnetic north is from true north
+#: src/core/words.ts:47
+msgid "{degrees}° west"
+msgstr ""
+
+#: src/core/words.ts:47
+msgid "{degrees}° east"
+msgstr ""
+
+#: src/window/calibration.ts:9
+msgid ""
+"Go away from metal, magnets, loudspeakers and cars. Take off a case with a "
+"magnet."
+msgstr ""
+
+#: src/window/calibration.ts:10
+msgid ""
+"Move the device through the air in a figure of eight, a few times, and turn "
+"it over as you do."
+msgstr ""
+
+#: src/window/calibration.ts:11
+msgid "Then hold it flat, with the screen up."
+msgstr ""
+
+#: src/window/calibration.ts:30
+msgid ""
+"The sensor learns while it is moved, so there is nothing to start or stop."
+msgstr ""
+
+#: src/window/calibration.ts:45 src/window/window.ts:184
+msgid "Calibrate Compass"
+msgstr ""
+
+#: src/window/main.ts:30 src/window/window.ts:63
+msgid "Compass"
+msgstr ""
+
+#: src/window/main.ts:35
+msgid "See where you are facing"
+msgstr ""
+
+#: src/window/window.ts:38
+msgid "No Sensor Service"
+msgstr ""
+
+#: src/window/window.ts:39
+msgid ""
+"The compass is read through iio-sensor-proxy, which is not running. It also "
+"ends by itself on a device without sensors."
+msgstr ""
+
+#: src/window/window.ts:42
+msgid "No Compass Sensor"
+msgstr ""
+
+#: src/window/window.ts:42
+msgid "This device has no compass, or it is not supported yet."
+msgstr ""
+
+#: src/window/window.ts:46
+msgid "No Access to the Compass"
+msgstr ""
+
+#: src/window/window.ts:47
+msgid "The system only lets the person at the device read its sensors."
+msgstr ""
+
+#: src/window/window.ts:52
+msgid "The Compass Cannot Be Read"
+msgstr ""
+
+#: src/window/window.ts:53
+msgid "The sensor service answered with an error."
+msgstr ""
+
+#: src/window/window.ts:92
+msgid "How"
+msgstr ""
+
+#: src/window/window.ts:117
+msgid "Magnetic"
+msgstr ""
+
+#: src/window/window.ts:117 src/window/window.ts:336
+msgid "Magnetic north"
+msgstr ""
+
+#: src/window/window.ts:118
+msgid "True"
+msgstr ""
+
+#: src/window/window.ts:118
+msgid "True north"
+msgstr ""
+
+#: src/window/window.ts:119
+msgid "North reference"
+msgstr ""
+
+#: src/window/window.ts:125
+msgid "Show Position"
+msgstr ""
+
+#: src/window/window.ts:129
+msgid "Position"
+msgstr ""
+
+#: src/window/window.ts:130
+msgid "Altitude"
+msgstr ""
+
+#: src/window/window.ts:133
+msgid "Hide Position"
+msgstr ""
+
+#: src/window/window.ts:185
+msgid "About Compass"
+msgstr ""
+
+#: src/window/window.ts:186
+msgid "Main Menu"
+msgstr ""
+
+#: src/window/window.ts:273
+msgid "Compass, waiting for the sensor"
+msgstr ""
+
+#: src/window/window.ts:290
+msgid "Marked {degrees}°: {way}"
+msgstr ""
+
+#: src/window/window.ts:328
+msgid "Waiting for the first reading…"
+msgstr ""
+
+#: src/window/window.ts:331
+msgid "True north, magnetic north is {declination}"
+msgstr ""
+
+#: src/window/window.ts:332
+msgid ""
+"The magnetic model is out of date; an update of Compass brings a new one."
+msgstr ""
+
+#: src/window/window.ts:334
+msgid "Magnetic north. So close to a magnetic pole, true north cannot be told."
+msgstr ""
+
+#: src/window/window.ts:335
+msgid "Magnetic north, until your position is known"
+msgstr ""
+
+#: src/window/window.ts:340
+msgid "The needle jumps. The compass needs to be calibrated."
+msgstr ""
+
+#: src/window/window.ts:341
+msgid "No reading yet. Moving the device can wake the sensor."
+msgstr ""
+
+#: src/window/window.ts:347
+msgid "Mark Direction"
+msgstr ""
+
+#: src/window/window.ts:347
+msgid "Clear Mark"
+msgstr ""
+
+#: src/window/window.ts:359
+msgid "Searching…"
+msgstr ""
+
+#: src/window/window.ts:369
+msgid "Location access is off. You can allow it in Settings, under Privacy."
+msgstr ""
+
+#: src/window/window.ts:371
+msgid "The location service is not installed."
+msgstr ""
+
+#: src/window/window.ts:373
+msgid "The position cannot be found right now."
+msgstr ""
+
+#: src/window/window.ts:465
+msgid "Mark cleared"
+msgstr ""
+
+#: src/window/window.ts:466
+msgid "Marked: {heading}"
+msgstr ""

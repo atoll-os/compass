@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>eu.jumplink.Compass</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Compass</name>
+  <name xml:lang="de">Kompass</name>
+  <summary>See where you are facing</summary>
+  <summary xml:lang="de">Sehen, wohin du schaust</summary>
+  <developer id="eu.jumplink">
+    <name>The Atoll authors</name>
+  </developer>
+  <description>
+    <p>Compass shows which way your phone or tablet points, as a rose that turns with you and as a number large enough to read at a glance.</p>
+    <p xml:lang="de">Kompass zeigt, wohin dein Telefon oder Tablet zeigt: als Rose, die sich mit dir dreht, und als Zahl, die auf einen Blick zu lesen ist.</p>
+    <ul>
+      <li>Magnetic or true north. The difference is worked out on the device, without a network.</li>
+      <li xml:lang="de">Magnetischer oder geografischer Norden. Den Unterschied berechnet das Gerät selbst, ohne Netz.</li>
+      <li>Tap the rose to mark a direction and find it again.</li>
+      <li xml:lang="de">Ein Tipp auf die Rose merkt sich eine Richtung, damit du sie wiederfindest.</li>
+      <li>Your position and altitude, only when you ask. They are rounded and never stored or sent.</li>
+      <li xml:lang="de">Position und Höhe nur auf Wunsch, gerundet. Sie werden nie gespeichert oder gesendet.</li>
+      <li>The sensor runs only while the window can be seen.</li>
+      <li xml:lang="de">Der Sensor läuft nur, solange das Fenster zu sehen ist.</li>
+    </ul>
+    <p>It needs a device with a compass that iio-sensor-proxy supports.</p>
+    <p xml:lang="de">Das Gerät braucht einen Kompass, den iio-sensor-proxy unterstützt.</p>
+  </description>
+  <launchable type="desktop-id">eu.jumplink.Compass.desktop</launchable>
+  <url type="homepage">https://github.com/atoll-os/compass</url>
+  <provides>
+    <binary>atoll-compass</binary>
+  </provides>
+  <categories>
+    <category>Utility</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <branding>
+    <color type="primary" scheme_preference="light">#99c1f1</color>
+    <color type="primary" scheme_preference="dark">#1a5fb4</color>
+  </branding>
+  <requires>
+    <display_length compare="ge">320</display_length>
+  </requires>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+    <control>touch</control>
+  </supports>
+  <releases>
+    <release version="0.1.0" date="2026-12-30">
+      <description>
+        <p>The first version.</p>
+      </description>
+    </release>
+  </releases>
+</component>
