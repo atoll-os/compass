@@ -253,6 +253,34 @@ def mark(d):
 
 
 @test
+def keyboard(d):
+    """Tab goes round the whole window; Space and Return on the dial keep the direction and let it go."""
+    d.sensor(heading=90.0)
+    d.start()
+    d.text("East, 90 degrees")
+    seen = []
+    for _ in range(12):
+        d.key("Tab")
+        seen.append(d.focused())
+    print("Tab:", seen)
+    names = [f[0] for f in seen if f]
+    for name in ("Mark Direction", "Show Position"):
+        assert name in names, f"Tab does not reach {name}: {seen}"
+    dial = lambda: (d.focused() or ("", ""))[1] in ("image", "img", "graphic")
+    for _ in range(12):
+        if dial():
+            break
+        d.key("Tab")
+    assert dial(), f"Tab does not reach the dial: {seen}"
+    unmarked = lambda: not any("Marked 90" in n for n in d.names())
+    for key in (("space",), ("Return",), ("Control", "d")):
+        d.key(*key)
+        d.text("Marked 90°: Straight ahead")
+        d.key(*key)
+        wait("the mark to go", unmarked)
+
+
+@test
 def needle_jumps(d):
     """The hint comes, and goes again without another reading."""
     d.sensor(heading=90.0)

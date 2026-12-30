@@ -59,12 +59,15 @@ def _libexec(name):
     places = ["/usr/libexec/", "/usr/libexec/at-spi2-core/", "/usr/lib/at-spi2-core/"]
     return next((p + name for p in places if os.path.exists(p + name)), name)
 
+KEYS = {"Tab": 0xFF09, "Return": 0xFF0D, "Escape": 0xFF1B, "Control": 0xFFE3, "Shift": 0xFFE1, "space": 0x20, "d": 0x64}
+
 
 class Desktop:
     def __init__(self, size="400x780", scale=1):
         self.dir = tempfile.TemporaryDirectory(prefix="compass-test-", ignore_cleanup_errors=True)
         self.children = []
         self.app = None
+        self.keyboard = None
         # the accessibility bus listens at a fixed place in here: without this it would take the person's away
         runtime = os.path.join(self.dir.name, "run")
         os.mkdir(runtime, 0o700)
@@ -288,6 +291,27 @@ class Desktop:
 
     def shown(self):
         return float(re.findall(r"shown=([\d.]+)", self.output())[-1])
+
+    # ── the keyboard ──
+
+    def key(self, *names):
+        """Press keys together, through mutter: they reach whatever has the focus."""
+        if not self.keyboard:
+            name = "org.gnome.Mutter.RemoteDesktop"
+            remote = dbus.Interface(self.session.get_object(name, "/" + name.replace(".", "/")), name)
+            self.keyboard = dbus.Interface(self.session.get_object(name, remote.CreateSession()), name + ".Session")
+            self.keyboard.Start()
+        for down, order in ((True, names), (False, names[::-1])):
+            for key in order:
+                self.keyboard.NotifyKeyboardKeysym(dbus.UInt32(KEYS[key]), down)
+        time.sleep(0.1)
+
+    def focused(self):
+        """Name and role of what has the focus."""
+        for node in self.nodes():
+            if node.get_state_set().contains(Atspi.StateType.FOCUSED):
+                return node.get_name(), node.get_role_name()
+        return None
 
     # ── what a screen reader finds ──
 

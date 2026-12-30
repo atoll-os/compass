@@ -8,6 +8,6 @@ Compass: GTK 4 on GJS through gjsify. What it does and what the sensor's heading
 |the claim's answer comes only with the first reading (iio-sensor-proxy), so it has no timeout; a claim and its release are 1 s apart, some versions crash on faster ones
 |announcements go through the window: a widget no screen reader has looked at has no voice
 |strings: gettext, English msgids, `po/de.po` complete; `dev/i18n.sh extract` after a change
-|gates: `gjsify run check`, `lint`, `format:check`, `build`, `gjsify test`, `gjsify run test:window` (build first)
+|gates: `gjsify run check`, `lint`, `build`, `gjsify format --check .`, `gjsify test`, `gjsify run test:window` (build first)
 |`tests/window` has a runtime directory of its own: the accessibility bus listens at a fixed place in it and would take the person's away
 |a new magnetic model: replace `src/core/wmm-2025.ts` and `tests/unit/wmm-values.ts` from NOAA's archive

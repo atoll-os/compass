@@ -8,8 +8,6 @@
   "main": "src/window/main.ts",
   "scripts": {
     "check": "gjsify tsc --noEmit && node dev/check-i18n.mjs",
-    "format": "gjsify format --write .",
-    "format:check": "gjsify format --check .",
     "lint": "gjsify lint .",
     "build": "gjsify run i18n:compile && gjsify build src/window/main.ts --app gjs --outfile dist/compass.gjs.mjs",
     "start": "gjsify run dist/compass.gjs.mjs",
