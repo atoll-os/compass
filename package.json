@@ -80,7 +80,8 @@
       },
       "typelibPackages": {
         "Priel-0": {
-          "deb": "gir1.2-priel-0"
+          "deb": "gir1.2-priel-0",
+          "rpm": "typelib(Priel)"
         }
       }
     }
