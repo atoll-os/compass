@@ -48,6 +48,15 @@
     <control>touch</control>
   </supports>
   <releases>
+    <release version="0.1.1" date="2026-12-30">
+      <description>
+        <ul>
+          <li>When the sensor says that its heading is worth nothing, Compass shows how to calibrate it instead of a direction.</li>
+          <li>A hint when the sensor calls the direction imprecise.</li>
+          <li>No old direction after the start, before the sensor has measured.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.1.0" date="2026-12-30">
       <description>
         <p>The first version.</p>

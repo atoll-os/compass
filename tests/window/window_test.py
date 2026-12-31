@@ -34,10 +34,132 @@ def reading(d):
 
 @test
 def old_value(d):
-    """A phone that lies still sends no change after the claim: the value that is there counts."""
+    """A phone that lies still sends no change after the claim: the value that is there once it is answered counts."""
     d.sensor(heading=90.0)
     d.start()
     d.text("East, 90 degrees")
+
+
+def stays_silent(d, seconds=1.5):
+    """No direction anywhere, all the time."""
+    end = time.time() + seconds
+    while time.time() < end:
+        told = [n for n in d.names() if "degrees" in n or "°" in n]
+        assert not told, told
+        time.sleep(0.05)
+
+
+@test
+def stale(d):
+    """The heading of before, or the 0 after a start of the service, is no direction: not at the start, not when the
+    window comes back."""
+    d.late_sensor(292.29, 3)
+    d.start()
+    wait("the claim", lambda: d.late.Claims() == 1)
+    stays_silent(d)
+    d.text("Waiting for the first reading")
+    d.measure(90.0, 3)
+    d.text("East, 90 degrees")
+    d.do("test-minimize")
+    time.sleep(2.5)  # past the pace of the claims
+    d.do("test-present")
+    d.window = wait("the window again", d._window)
+    wait("another claim", lambda: d.late.Claims() == 2)
+    stays_silent(d)
+    # a phone that lies as before sends the same value, so no change
+    d.measure(90.0, 3)
+    d.text("East, 90 degrees")
+
+
+@test
+def unreliable(d):
+    """Accuracy 0: no direction, but how to get one; the direction comes back with a better one."""
+    heard = []
+    listener = Atspi.EventListener.new(lambda event: heard.append(event.any_data))
+    listener.register("object:announcement")
+    d.late_sensor(0.0)
+    d.start()
+    wait("the claim", lambda: d.late.Claims() == 1)
+    d.measure(2.0, 0)
+    d.text("Direction Unknown")
+    d.text("lying figure of eight")
+    for heading in (3.0, 1.0, 2.0):
+        d.measure(heading, 0)
+        stays_silent(d, 0.4)
+    assert d.find("Direction unknown, the compass needs to be calibrated"), d.names()
+    assert not d.find("Mark Direction").get_state_set().contains(Atspi.StateType.SENSITIVE)
+    before = d.drawn()
+    time.sleep(1)
+    assert d.drawn() > before + 10, "the figure of eight does not move"
+    d.measure(200.0, 3)
+    d.text("South, 200 degrees")
+    assert not any("Direction Unknown" in n or "figure of eight" in n for n in d.names()), d.names()
+    time.sleep(1.5)
+    before = d.drawn()
+    time.sleep(1)
+    assert d.drawn() == before, "it goes on drawing"
+    while GLib.MainContext.default().iteration(False):
+        pass
+    assert len(heard) == 2 and "Direction Unknown. Move the device" in heard[0] and heard[1] == "South, 200 degrees", heard
+
+
+@test
+def unreliable_still(d):
+    """The figure of eight stands still when motion is to be reduced."""
+    d.sensor(heading=2.0, accuracy=0)
+    d.start(settings={"org.freedesktop.appearance": {"reduced-motion": 1}})
+    d.text("Direction Unknown")
+    time.sleep(0.6)
+    before = d.drawn()
+    time.sleep(1)
+    assert d.drawn() == before, f"{d.drawn() - before} frames"
+
+
+@test
+def imprecise(d):
+    """Accuracy 1 has a hint beside the direction, 2 and 3 have none, not even when the needle swings."""
+    hint = lambda: any("The direction is imprecise" in n for n in d.names())
+    d.sensor(heading=90.0, accuracy=1)
+    d.start()
+    d.text("The direction is imprecise")
+    d.text("East, 90 degrees")
+    d.turn_to(180.0, 2)
+    d.text("South, 180 degrees")
+    wait("the hint to go", lambda: not hint())
+    for i in range(16):
+        d.turn_to(90.0 if i % 2 else 150.0, 2 + i % 2)
+        time.sleep(0.1)
+    assert not hint() and not any("needle jumps" in n for n in d.names()), d.names()
+
+
+@test
+def relapse(d):
+    """A short relapse of the accuracy changes nothing; one that lasts does, also without another reading."""
+    d.sensor(heading=90.0, accuracy=3)
+    d.start()
+    d.text("East, 90 degrees")
+    for _ in range(4):
+        d.turn_to(90.0, 0)
+        end = time.time() + 0.8
+        while time.time() < end:
+            assert d.find("East, 90 degrees"), d.names()
+        d.turn_to(90.0, 3)
+        time.sleep(0.2)
+    d.turn_to(90.0, 0)
+    d.text("Direction Unknown", 4)
+
+
+@test
+def accuracy_unknown(d):
+    """-1 is as good as no such property: the direction, and the hint only when the needle jumps."""
+    d.sensor(heading=90.0, accuracy=-1)
+    d.start()
+    d.text("East, 90 degrees")
+    assert not any("imprecise" in n for n in d.names()), d.names()
+    for i in range(16):
+        d.turn_to(90.0 if i % 2 else 150.0, -1)
+        time.sleep(0.1)
+    d.text("The needle jumps")
 
 
 @test
@@ -331,6 +453,14 @@ def german(d):
     d.start(language="de_DE.UTF-8")
     d.text("Osten, 95 Grad")
     d.text("Magnetischer Norden")
+
+
+@test
+def german_unreliable(d):
+    d.sensor(heading=2.0, accuracy=0)
+    d.start(language="de_DE.UTF-8")
+    d.text("Richtung unbekannt")
+    d.text("in einer liegenden Acht")
 
 
 def main():

@@ -2,7 +2,11 @@
  * The heading from iio-sensor-proxy (net.hadess.SensorProxy.Compass on the system bus).
  *
  * CompassHeading is where the device's top edge points, in degrees clockwise from magnetic north, or -1. The
- * sensor runs only while somebody holds a claim, so this holds one only while it is wanted.
+ * sensor runs only while somebody holds a claim, so this holds one only while it is wanted. Without one the
+ * service goes on giving the last heading, however old, or 0 after its start: nothing counts before it has
+ * answered the claim, which it does with the first reading.
+ *
+ * CompassAccuracy is how far the sensor trusts it, 0 (not at all) to 3, or -1. Not every service has it.
  */
 import Gio from 'gi://Gio?version=2.0';
 import GLib from 'gi://GLib?version=2.0';
@@ -32,16 +36,25 @@ export class CompassSensor {
   #has: boolean | null = null;
   #there = false;
   #claim: Gio.Cancellable | null = null;
+  /** The claim is answered: what the service says from now on was measured for it. */
+  #live = false;
   #changedAt = -Infinity;
   #timer = 0;
   #retry = 0;
 
   readonly #onState: (state: SensorState) => void;
   readonly #onHeading: (heading: number) => void;
+  readonly #onAccuracy: (accuracy: number | null) => void;
 
-  constructor(onState: (state: SensorState) => void, onHeading: (heading: number) => void) {
+  /** `onAccuracy` comes before the heading it belongs to; null is unknown. */
+  constructor(
+    onState: (state: SensorState) => void,
+    onHeading: (heading: number) => void,
+    onAccuracy: (accuracy: number | null) => void,
+  ) {
     this.#onState = onState;
     this.#onHeading = onHeading;
+    this.#onAccuracy = onAccuracy;
   }
 
   /** Whether the readings are wanted: true while the window can be seen. */
@@ -83,8 +96,7 @@ export class CompassSensor {
       () => {
         this.#there = false;
         this.#has = null;
-        this.#claim?.cancel();
-        this.#claim = null;
+        this.#drop();
         this.#set('no-service');
       },
     );
@@ -110,9 +122,11 @@ export class CompassSensor {
       if (!has) this.#set('no-sensor');
       else if (before === false) this.#set('waiting');
     }
+    if (!this.#live || this.#has === false) return;
+    const accuracy = properties.CompassAccuracy?.deepUnpack();
+    if (typeof accuracy === 'number') this.#onAccuracy(accuracy < 0 ? null : accuracy);
     const heading = properties.CompassHeading?.deepUnpack();
-    // a value that comes without a claim is an old one
-    if (typeof heading !== 'number' || !(heading >= 0) || !this.#claim || this.#has === false) return;
+    if (typeof heading !== 'number' || !(heading >= 0)) return;
     this.#set('reading');
     this.#onHeading(normalize(heading));
   }
@@ -131,7 +145,11 @@ export class CompassSensor {
     }
     this.#changedAt = now();
     if (this.#wanted) void this.#take();
-    else this.#release();
+    else {
+      this.#release();
+      // the last reading grows old from here
+      if (this.state === 'reading') this.#set('waiting');
+    }
   }
 
   async #take(): Promise<void> {
@@ -145,18 +163,24 @@ export class CompassSensor {
       });
       // a phone that has not moved since sends no change: ask once
       if (this.#claim !== claim) return;
+      this.#live = true;
       if (this.state === 'failed' || this.state === 'denied') this.#set('waiting');
       this.#read(await getAll(this.#bus!, NAME, PATH, IFACE));
     } catch (error) {
       if (this.#claim !== claim) return;
-      this.#claim = null;
+      this.#drop();
       if (failureOf(error) !== 'missing') this.#fail(error);
     }
   }
 
-  #release(): void {
+  #drop(): void {
     this.#claim?.cancel();
     this.#claim = null;
+    this.#live = false;
+  }
+
+  #release(): void {
+    this.#drop();
     // no answer wanted: when the service is gone, so is the claim
     call(this.#bus!, NAME, PATH, IFACE, 'ReleaseCompass').catch((error) =>
       console.debug(`ReleaseCompass: ${error}`),
@@ -169,8 +193,7 @@ export class CompassSensor {
     this.#retry ||= GLib.timeout_add(GLib.PRIORITY_DEFAULT, RETRY_MS, () => {
       this.#retry = 0;
       if (this.#wanted && this.#there && this.state !== 'reading') {
-        this.#claim?.cancel();
-        this.#claim = null;
+        this.#drop();
         this.#settle();
       }
       return GLib.SOURCE_REMOVE;

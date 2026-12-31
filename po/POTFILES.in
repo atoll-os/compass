@@ -6,6 +6,7 @@ src/core/identity.ts
 src/core/position.ts
 src/core/screen.ts
 src/core/steadiness.ts
+src/core/trust.ts
 src/core/wmm-2025.ts
 src/core/words.ts
 src/services/bus.ts

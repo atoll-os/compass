@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: atoll-compass\n"
 "Report-Msgid-Bugs-To: https://github.com/atoll-os/compass/issues\n"
-"POT-Creation-Date: 2026-12-30 09:24+0100\n"
+"POT-Creation-Date: 2026-12-30 09:27+0100\n"
 "PO-Revision-Date: 2026-12-30 09:06+0100\n"
 "Last-Translator: The Atoll authors\n"
 "Language-Team: German\n"
@@ -45,7 +45,9 @@ msgstr "10 km"
 #: src/core/position.ts:45
 msgid ""
 "Rounded to about {distance}. Compass does not store or send your position."
-msgstr "Auf etwa {distance} gerundet. Kompass speichert und sendet die Position nicht."
+msgstr ""
+"Auf etwa {distance} gerundet. Kompass speichert und sendet die Position "
+"nicht."
 
 #: src/core/position.ts:50
 msgid "Unknown"
@@ -124,11 +126,11 @@ msgid "{degrees}° to the left"
 msgstr "{degrees}° nach links"
 
 #. TRANSLATORS: how far magnetic north is from true north
-#: src/core/words.ts:47
+#: src/core/words.ts:49
 msgid "{degrees}° west"
 msgstr "{degrees}° westlich"
 
-#: src/core/words.ts:47
+#: src/core/words.ts:49
 msgid "{degrees}° east"
 msgstr "{degrees}° östlich"
 
@@ -136,13 +138,16 @@ msgstr "{degrees}° östlich"
 msgid ""
 "Go away from metal, magnets, loudspeakers and cars. Take off a case with a "
 "magnet."
-msgstr "Abstand zu Metall, Magneten, Lautsprechern und Autos halten. Eine Hülle mit Magnet abnehmen."
+msgstr ""
+"Abstand zu Metall, Magneten, Lautsprechern und Autos halten. Eine Hülle mit "
+"Magnet abnehmen."
 
 #: src/window/calibration.ts:10
 msgid ""
 "Move the device through the air in a figure of eight, a few times, and turn "
 "it over as you do."
-msgstr "Das Gerät ein paar Mal in einer Acht durch die Luft bewegen und dabei drehen."
+msgstr ""
+"Das Gerät ein paar Mal in einer Acht durch die Luft bewegen und dabei drehen."
 
 #: src/window/calibration.ts:11
 msgid "Then hold it flat, with the screen up."
@@ -151,13 +156,15 @@ msgstr "Dann flach halten, mit dem Bildschirm nach oben."
 #: src/window/calibration.ts:30
 msgid ""
 "The sensor learns while it is moved, so there is nothing to start or stop."
-msgstr "Der Sensor lernt, während er bewegt wird. Es gibt nichts zu starten oder zu beenden."
+msgstr ""
+"Der Sensor lernt, während er bewegt wird. Es gibt nichts zu starten oder zu "
+"beenden."
 
-#: src/window/calibration.ts:45 src/window/window.ts:184
+#: src/window/calibration.ts:45 src/window/window.ts:208
 msgid "Calibrate Compass"
 msgstr "Kompass kalibrieren"
 
-#: src/window/main.ts:30 src/window/window.ts:63
+#: src/window/main.ts:30 src/window/window.ts:70
 msgid "Compass"
 msgstr "Kompass"
 
@@ -165,153 +172,180 @@ msgstr "Kompass"
 msgid "See where you are facing"
 msgstr "Sehen, wohin du schaust"
 
-#: src/window/window.ts:38
+#: src/window/window.ts:39
 msgid "No Sensor Service"
 msgstr "Kein Sensordienst"
 
-#: src/window/window.ts:39
+#: src/window/window.ts:41
 msgid ""
 "The compass is read through iio-sensor-proxy, which is not running. It also "
 "ends by itself on a device without sensors."
-msgstr "Der Kompass wird über iio-sensor-proxy gelesen, und der läuft nicht. Auf einem Gerät ohne Sensoren beendet er sich auch von selbst."
+msgstr ""
+"Der Kompass wird über iio-sensor-proxy gelesen, und der läuft nicht. Auf "
+"einem Gerät ohne Sensoren beendet er sich auch von selbst."
 
-#: src/window/window.ts:42
+#: src/window/window.ts:47
 msgid "No Compass Sensor"
 msgstr "Kein Kompass-Sensor"
 
-#: src/window/window.ts:42
+#: src/window/window.ts:48
 msgid "This device has no compass, or it is not supported yet."
 msgstr "Dieses Gerät hat keinen Kompass, oder er wird noch nicht unterstützt."
 
-#: src/window/window.ts:46
+#: src/window/window.ts:53
 msgid "No Access to the Compass"
 msgstr "Kein Zugriff auf den Kompass"
 
-#: src/window/window.ts:47
+#: src/window/window.ts:54
 msgid "The system only lets the person at the device read its sensors."
 msgstr "Das System lässt nur die Person am Gerät die Sensoren lesen."
 
-#: src/window/window.ts:52
+#: src/window/window.ts:59
 msgid "The Compass Cannot Be Read"
 msgstr "Der Kompass lässt sich nicht lesen"
 
-#: src/window/window.ts:53
+#: src/window/window.ts:60
 msgid "The sensor service answered with an error."
 msgstr "Der Sensordienst hat mit einem Fehler geantwortet."
 
 #: src/window/window.ts:92
+msgid "Direction Unknown"
+msgstr "Richtung unbekannt"
+
+#: src/window/window.ts:106
 msgid "How"
 msgstr "Wie"
 
-#: src/window/window.ts:117
+#: src/window/window.ts:131
 msgid "Magnetic"
 msgstr "Magnetisch"
 
-#: src/window/window.ts:117 src/window/window.ts:336
+#: src/window/window.ts:131 src/window/window.ts:389
 msgid "Magnetic north"
 msgstr "Magnetischer Norden"
 
-#: src/window/window.ts:118
+#: src/window/window.ts:132
 msgid "True"
 msgstr "Geografisch"
 
-#: src/window/window.ts:118
+#: src/window/window.ts:132
 msgid "True north"
 msgstr "Geografischer Norden"
 
-#: src/window/window.ts:119
+#: src/window/window.ts:133
 msgid "North reference"
 msgstr "Bezug für Norden"
 
-#: src/window/window.ts:125
+#: src/window/window.ts:143
 msgid "Show Position"
 msgstr "Position anzeigen"
 
-#: src/window/window.ts:129
+#: src/window/window.ts:148
 msgid "Position"
 msgstr "Position"
 
-#: src/window/window.ts:130
+#: src/window/window.ts:152
 msgid "Altitude"
 msgstr "Höhe"
 
-#: src/window/window.ts:133
+#: src/window/window.ts:155
 msgid "Hide Position"
 msgstr "Position ausblenden"
 
-#: src/window/window.ts:185
+#: src/window/window.ts:209
 msgid "About Compass"
 msgstr "Info zu Kompass"
 
-#: src/window/window.ts:186
+#: src/window/window.ts:210
 msgid "Main Menu"
 msgstr "Hauptmenü"
 
-#: src/window/window.ts:273
+#: src/window/window.ts:311
+msgid "Direction unknown, the compass needs to be calibrated"
+msgstr "Richtung unbekannt, der Kompass muss kalibriert werden"
+
+#: src/window/window.ts:312
 msgid "Compass, waiting for the sensor"
 msgstr "Kompass, wartet auf den Sensor"
 
-#: src/window/window.ts:290
+#: src/window/window.ts:333
 msgid "Marked {degrees}°: {way}"
 msgstr "Gemerkt {degrees}°: {way}"
 
-#: src/window/window.ts:328
+#: src/window/window.ts:376
 msgid "Waiting for the first reading…"
 msgstr "Warten auf den ersten Wert …"
 
-#: src/window/window.ts:331
+#: src/window/window.ts:379
 msgid "True north, magnetic north is {declination}"
 msgstr "Geografischer Norden, der magnetische liegt {declination}"
 
-#: src/window/window.ts:332
+#: src/window/window.ts:384
 msgid ""
 "The magnetic model is out of date; an update of Compass brings a new one."
-msgstr "Das Magnetmodell ist veraltet; eine Aktualisierung von Kompass bringt ein neues."
+msgstr ""
+"Das Magnetmodell ist veraltet; eine Aktualisierung von Kompass bringt ein "
+"neues."
 
-#: src/window/window.ts:334
+#: src/window/window.ts:387
 msgid "Magnetic north. So close to a magnetic pole, true north cannot be told."
-msgstr "Magnetischer Norden. So nah an einem Magnetpol lässt sich der geografische nicht bestimmen."
+msgstr ""
+"Magnetischer Norden. So nah an einem Magnetpol lässt sich der geografische "
+"nicht bestimmen."
 
-#: src/window/window.ts:335
+#: src/window/window.ts:388
 msgid "Magnetic north, until your position is known"
 msgstr "Magnetischer Norden, bis die Position bekannt ist"
 
-#: src/window/window.ts:340
+#: src/window/window.ts:396
 msgid "The needle jumps. The compass needs to be calibrated."
 msgstr "Die Nadel springt. Der Kompass muss kalibriert werden."
 
-#: src/window/window.ts:341
+#: src/window/window.ts:397
 msgid "No reading yet. Moving the device can wake the sensor."
 msgstr "Noch kein Wert. Das Gerät zu bewegen kann den Sensor wecken."
 
-#: src/window/window.ts:347
+#: src/window/window.ts:403
 msgid "Mark Direction"
 msgstr "Richtung merken"
 
-#: src/window/window.ts:347
+#: src/window/window.ts:403
 msgid "Clear Mark"
 msgstr "Richtung vergessen"
 
-#: src/window/window.ts:359
+#: src/window/window.ts:415
 msgid "Searching…"
 msgstr "Suchen …"
 
-#: src/window/window.ts:369
+#: src/window/window.ts:425
 msgid "Location access is off. You can allow it in Settings, under Privacy."
-msgstr "Der Ortszugriff ist aus. In den Einstellungen unter Datenschutz lässt er sich erlauben."
+msgstr ""
+"Der Ortszugriff ist aus. In den Einstellungen unter Datenschutz lässt er "
+"sich erlauben."
 
-#: src/window/window.ts:371
+#: src/window/window.ts:427
 msgid "The location service is not installed."
 msgstr "Der Ortungsdienst ist nicht installiert."
 
-#: src/window/window.ts:373
+#: src/window/window.ts:429
 msgid "The position cannot be found right now."
 msgstr "Die Position lässt sich gerade nicht finden."
 
-#: src/window/window.ts:465
+#: src/window/window.ts:475
+msgid ""
+"Move the device through the air in a lying figure of eight, a few times, "
+"until the direction appears. Stay away from metal and magnets."
+msgstr "Das Gerät ein paar Mal in einer liegenden Acht durch die Luft bewegen, bis die Richtung erscheint. Abstand zu Metall und Magneten halten."
+
+#: src/window/window.ts:477
+msgid ""
+"The direction is imprecise. Moving the device in a figure of eight helps."
+msgstr "Die Richtung ist ungenau. Das Gerät in einer Acht zu bewegen hilft."
+
+#: src/window/window.ts:557
 msgid "Mark cleared"
 msgstr "Richtung vergessen"
 
-#: src/window/window.ts:466
+#: src/window/window.ts:558
 msgid "Marked: {heading}"
 msgstr "Gemerkt: {heading}"

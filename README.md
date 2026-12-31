@@ -5,7 +5,7 @@ Shows which way a phone or tablet points: a rose that turns with you, and the di
 - Magnetic or true north. The difference comes from the World Magnetic Model, which is in the app: no network.
 - Tap the rose to mark a direction and find it again.
 - Position and altitude, only when you ask: rounded to 100 m or coarser, never stored, never sent.
-- A hint when the needle jumps and the sensor needs calibrating.
+- No direction while the sensor says that it does not know it, but how to calibrate it: a lying figure of eight. A hint when it is imprecise.
 - The sensor runs only while the window can be seen, and the rose is drawn only when it turns.
 
 ## What it needs
@@ -18,7 +18,20 @@ Shows which way a phone or tablet points: a rose that turns with you, and the di
 
 `CompassHeading` is where the **device's own top edge** points, in degrees clockwise from **magnetic** north, whatever the screen shows. (In iio-sensor-proxy's driver for Qualcomm sensor hubs it is the azimuth of the device's Y axis, as on Android; it means little while the device stands upright, so hold it flat.) Compass shows where the **top of the screen** points: it reads the screen's turn from Mutter's `DisplayConfig` and takes it off. Where nobody offers that interface, the screen counts as upright.
 
-The sensor service says nothing about accuracy, so the hint to calibrate comes from the readings: four swings of 15° or more within four seconds.
+A heading counts only once the service has answered the claim, which it does with the first reading. Before that it gives the last one, however old, or 0 after its start.
+
+## How far it trusts the sensor
+
+By `CompassAccuracy` (`i`) on the same interface, a property that iio-sensor-proxy has only with a patch so far:
+
+| `CompassAccuracy` | Compass shows |
+| --- | --- |
+| 0, unreliable | no direction, a faint rose and how to calibrate |
+| 1, low | the direction, and that it is imprecise |
+| 2, 3 | the direction |
+| -1, or no such property | the direction, and a hint when the needle jumps: four swings of 15° or more within four seconds |
+
+The first value counts at once. After that a worse one has to hold for 2 seconds, because a passing disturbance is over in less and a sentence that goes sooner cannot be read, and a better one for 1 second (`src/core/trust.ts`).
 
 ## Files
 

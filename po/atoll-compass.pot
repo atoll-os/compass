@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: atoll-compass\n"
 "Report-Msgid-Bugs-To: https://github.com/atoll-os/compass/issues\n"
-"POT-Creation-Date: 2026-12-30 09:24+0100\n"
+"POT-Creation-Date: 2026-12-30 09:27+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -128,11 +128,11 @@ msgid "{degrees}° to the left"
 msgstr ""
 
 #. TRANSLATORS: how far magnetic north is from true north
-#: src/core/words.ts:47
+#: src/core/words.ts:49
 msgid "{degrees}° west"
 msgstr ""
 
-#: src/core/words.ts:47
+#: src/core/words.ts:49
 msgid "{degrees}° east"
 msgstr ""
 
@@ -157,11 +157,11 @@ msgid ""
 "The sensor learns while it is moved, so there is nothing to start or stop."
 msgstr ""
 
-#: src/window/calibration.ts:45 src/window/window.ts:184
+#: src/window/calibration.ts:45 src/window/window.ts:208
 msgid "Calibrate Compass"
 msgstr ""
 
-#: src/window/main.ts:30 src/window/window.ts:63
+#: src/window/main.ts:30 src/window/window.ts:70
 msgid "Compass"
 msgstr ""
 
@@ -169,153 +169,172 @@ msgstr ""
 msgid "See where you are facing"
 msgstr ""
 
-#: src/window/window.ts:38
+#: src/window/window.ts:39
 msgid "No Sensor Service"
 msgstr ""
 
-#: src/window/window.ts:39
+#: src/window/window.ts:41
 msgid ""
 "The compass is read through iio-sensor-proxy, which is not running. It also "
 "ends by itself on a device without sensors."
 msgstr ""
 
-#: src/window/window.ts:42
+#: src/window/window.ts:47
 msgid "No Compass Sensor"
 msgstr ""
 
-#: src/window/window.ts:42
+#: src/window/window.ts:48
 msgid "This device has no compass, or it is not supported yet."
 msgstr ""
 
-#: src/window/window.ts:46
+#: src/window/window.ts:53
 msgid "No Access to the Compass"
 msgstr ""
 
-#: src/window/window.ts:47
+#: src/window/window.ts:54
 msgid "The system only lets the person at the device read its sensors."
 msgstr ""
 
-#: src/window/window.ts:52
+#: src/window/window.ts:59
 msgid "The Compass Cannot Be Read"
 msgstr ""
 
-#: src/window/window.ts:53
+#: src/window/window.ts:60
 msgid "The sensor service answered with an error."
 msgstr ""
 
 #: src/window/window.ts:92
+msgid "Direction Unknown"
+msgstr ""
+
+#: src/window/window.ts:106
 msgid "How"
 msgstr ""
 
-#: src/window/window.ts:117
+#: src/window/window.ts:131
 msgid "Magnetic"
 msgstr ""
 
-#: src/window/window.ts:117 src/window/window.ts:336
+#: src/window/window.ts:131 src/window/window.ts:389
 msgid "Magnetic north"
 msgstr ""
 
-#: src/window/window.ts:118
+#: src/window/window.ts:132
 msgid "True"
 msgstr ""
 
-#: src/window/window.ts:118
+#: src/window/window.ts:132
 msgid "True north"
 msgstr ""
 
-#: src/window/window.ts:119
+#: src/window/window.ts:133
 msgid "North reference"
 msgstr ""
 
-#: src/window/window.ts:125
+#: src/window/window.ts:143
 msgid "Show Position"
 msgstr ""
 
-#: src/window/window.ts:129
+#: src/window/window.ts:148
 msgid "Position"
 msgstr ""
 
-#: src/window/window.ts:130
+#: src/window/window.ts:152
 msgid "Altitude"
 msgstr ""
 
-#: src/window/window.ts:133
+#: src/window/window.ts:155
 msgid "Hide Position"
 msgstr ""
 
-#: src/window/window.ts:185
+#: src/window/window.ts:209
 msgid "About Compass"
 msgstr ""
 
-#: src/window/window.ts:186
+#: src/window/window.ts:210
 msgid "Main Menu"
 msgstr ""
 
-#: src/window/window.ts:273
+#: src/window/window.ts:311
+msgid "Direction unknown, the compass needs to be calibrated"
+msgstr ""
+
+#: src/window/window.ts:312
 msgid "Compass, waiting for the sensor"
 msgstr ""
 
-#: src/window/window.ts:290
+#: src/window/window.ts:333
 msgid "Marked {degrees}°: {way}"
 msgstr ""
 
-#: src/window/window.ts:328
+#: src/window/window.ts:376
 msgid "Waiting for the first reading…"
 msgstr ""
 
-#: src/window/window.ts:331
+#: src/window/window.ts:379
 msgid "True north, magnetic north is {declination}"
 msgstr ""
 
-#: src/window/window.ts:332
+#: src/window/window.ts:384
 msgid ""
 "The magnetic model is out of date; an update of Compass brings a new one."
 msgstr ""
 
-#: src/window/window.ts:334
+#: src/window/window.ts:387
 msgid "Magnetic north. So close to a magnetic pole, true north cannot be told."
 msgstr ""
 
-#: src/window/window.ts:335
+#: src/window/window.ts:388
 msgid "Magnetic north, until your position is known"
 msgstr ""
 
-#: src/window/window.ts:340
+#: src/window/window.ts:396
 msgid "The needle jumps. The compass needs to be calibrated."
 msgstr ""
 
-#: src/window/window.ts:341
+#: src/window/window.ts:397
 msgid "No reading yet. Moving the device can wake the sensor."
 msgstr ""
 
-#: src/window/window.ts:347
+#: src/window/window.ts:403
 msgid "Mark Direction"
 msgstr ""
 
-#: src/window/window.ts:347
+#: src/window/window.ts:403
 msgid "Clear Mark"
 msgstr ""
 
-#: src/window/window.ts:359
+#: src/window/window.ts:415
 msgid "Searching…"
 msgstr ""
 
-#: src/window/window.ts:369
+#: src/window/window.ts:425
 msgid "Location access is off. You can allow it in Settings, under Privacy."
 msgstr ""
 
-#: src/window/window.ts:371
+#: src/window/window.ts:427
 msgid "The location service is not installed."
 msgstr ""
 
-#: src/window/window.ts:373
+#: src/window/window.ts:429
 msgid "The position cannot be found right now."
 msgstr ""
 
-#: src/window/window.ts:465
+#: src/window/window.ts:475
+msgid ""
+"Move the device through the air in a lying figure of eight, a few times, "
+"until the direction appears. Stay away from metal and magnets."
+msgstr ""
+
+#: src/window/window.ts:477
+msgid ""
+"The direction is imprecise. Moving the device in a figure of eight helps."
+msgstr ""
+
+#: src/window/window.ts:557
 msgid "Mark cleared"
 msgstr ""
 
-#: src/window/window.ts:466
+#: src/window/window.ts:558
 msgid "Marked: {heading}"
 msgstr ""

@@ -12,6 +12,7 @@ import { APP_ID } from '../core/identity.ts';
 import { altitudeText, positionText, roundingText } from '../core/position.ts';
 import { screenHeading } from '../core/screen.ts';
 import { Steadiness } from '../core/steadiness.ts';
+import { type Trust, TrustFilter } from '../core/trust.ts';
 import { declinationText, shortPoint, spokenHeading, wayToMark } from '../core/words.ts';
 import { DisplayTurn } from '../services/display.ts';
 import { CITY, EXACT, Location } from '../services/location.ts';
@@ -87,6 +88,13 @@ export function createWindow(app: Adw.Application): Adw.ApplicationWindow {
   });
   readout.append(degrees);
   readout.append(compassPoint);
+  const unknown = new Gtk.Label({
+    label: _('Direction Unknown'),
+    wrap: true,
+    justify: Gtk.Justification.CENTER,
+    visible: false,
+    cssClasses: ['title-2', 'compass-unknown'],
+  });
   const caption = new Gtk.Label({
     wrap: true,
     justify: Gtk.Justification.CENTER,
@@ -167,6 +175,7 @@ export function createWindow(app: Adw.Application): Adw.ApplicationWindow {
   });
   const said = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
   said.append(readout);
+  said.append(unknown);
   said.append(caption);
   for (const child of [said, hint, norths, markLabel, markButton, positionButton, placeBox])
     details.append(child);
@@ -269,7 +278,11 @@ export function createWindow(app: Adw.Application): Adw.ApplicationWindow {
   let again = 0;
   let steadyTimer = 0;
   const steadiness = new Steadiness();
-  const announcer = new Announcer();
+  let announcer = new Announcer();
+  /** What the sensor thinks of its heading, and what the window goes by. */
+  const trust = new TrustFilter();
+  let trusted: Trust = 'unknown';
+  let trustTimer = 0;
 
   const field = () => {
     const fix = location.fix;
@@ -279,7 +292,9 @@ export function createWindow(app: Adw.Application): Adw.ApplicationWindow {
   /** What to add to a magnetic direction; 0 while true north is not known. */
   let offset = 0;
 
-  const magnetic = () => (device === null ? null : screenHeading(device, display.turned));
+  /** Null also while the sensor says that its heading is worth nothing. */
+  const magnetic = () =>
+    device === null || trusted === 'none' ? null : screenHeading(device, display.turned);
 
   const showHeading = () => {
     const at = magnetic();
@@ -289,7 +304,16 @@ export function createWindow(app: Adw.Application): Adw.ApplicationWindow {
       dial.setMark(null);
       degrees.label = '–';
       compassPoint.label = '';
-      dial.update_property([Gtk.AccessibleProperty.LABEL], [_('Compass, waiting for the sensor')]);
+      dial.update_property(
+        [Gtk.AccessibleProperty.LABEL],
+        [
+          trusted === 'none'
+            ? _('Direction unknown, the compass needs to be calibrated')
+            : _('Compass, waiting for the sensor'),
+        ],
+      );
+      if (again) GLib.source_remove(again);
+      again = 0;
       markAction.enabled = false;
       return;
     }
@@ -344,7 +368,12 @@ export function createWindow(app: Adw.Application): Adw.ApplicationWindow {
     const here = field();
     offset = here?.usable ? here.declination : 0;
     norths.activeName = wantTrue ? 'true' : 'magnetic';
-    if (sensor.state === 'waiting') caption.label = _('Waiting for the first reading…');
+    const lost = trusted === 'none';
+    readout.visible = !lost;
+    unknown.visible = lost;
+    dial.setEight(lost);
+    if (lost) caption.label = eightText();
+    else if (sensor.state === 'waiting') caption.label = _('Waiting for the first reading…');
     else if (here?.usable) {
       caption.label = [
         fmt(_('True north, magnetic north is {declination}'), {
@@ -359,17 +388,20 @@ export function createWindow(app: Adw.Application): Adw.ApplicationWindow {
     else if (wantTrue) caption.label = _('Magnetic north, until your position is known');
     else caption.label = _('Magnetic north');
 
-    const unsteady = sensor.state === 'reading' && steadiness.unsteady(now());
+    // a sensor that judges itself knows better than the look at its readings
+    const unsteady = sensor.state === 'reading' && trusted === 'unknown' && steadiness.unsteady(now());
+    const rough = trusted === 'low';
     const waiting = sensor.state === 'waiting' && late;
-    if (unsteady) hintLabel.label = _('The needle jumps. The compass needs to be calibrated.');
+    if (rough) hintLabel.label = roughText();
+    else if (unsteady) hintLabel.label = _('The needle jumps. The compass needs to be calibrated.');
     else if (waiting) hintLabel.label = _('No reading yet. Moving the device can wake the sensor.');
     else if (refused) hintLabel.label = refused;
-    hintButton.visible = unsteady || waiting;
-    hint.visible = unsteady || waiting || refused !== null;
+    hintButton.visible = rough || unsteady || waiting;
+    hint.visible = rough || unsteady || waiting || refused !== null;
     hint.revealChild = hint.visible;
 
     markButton.label = mark === null ? _('Mark Direction') : _('Clear Mark');
-    markLabel.visible = mark !== null && device !== null;
+    markLabel.visible = mark !== null && magnetic() !== null;
 
     positionButton.visible = !wantPlace;
     placeBox.visible = wantPlace;
@@ -438,9 +470,41 @@ export function createWindow(app: Adw.Application): Adw.ApplicationWindow {
     });
   };
 
+  const eightText = () =>
+    _(
+      'Move the device through the air in a lying figure of eight, a few times, until the direction appears. Stay away from metal and magnets.',
+    );
+  const roughText = () => _('The direction is imprecise. Moving the device in a figure of eight helps.');
+
+  /** Go by the sensor's judgement once it has held; true when that changed what the window shows. */
+  const judge = (): boolean => {
+    if (trustTimer) GLib.source_remove(trustTimer);
+    trustTimer = 0;
+    const wait = trust.update(now());
+    if (wait !== null) {
+      trustTimer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, Math.ceil(wait), () => {
+        trustTimer = 0;
+        if (judge()) showRest();
+        return GLib.SOURCE_REMOVE;
+      });
+    }
+    if (trust.level === trusted) return false;
+    // the direction is news again after it was unknown
+    if (trusted === 'none') announcer = new Announcer();
+    trusted = trust.level;
+    if (trusted === 'none')
+      window.announce(`${unknown.label}. ${eightText()}`, Gtk.AccessibleAnnouncementPriority.MEDIUM);
+    else if (trusted === 'low') window.announce(roughText(), Gtk.AccessibleAnnouncementPriority.MEDIUM);
+    return true;
+  };
+
   const sensor = new CompassSensor(
     (state) => {
-      if (state !== 'reading') device = null;
+      if (state !== 'reading') {
+        device = null;
+        trust.reset();
+        judge();
+      }
       waitForReading(state === 'waiting' && visible);
       showRest();
     },
@@ -452,6 +516,10 @@ export function createWindow(app: Adw.Application): Adw.ApplicationWindow {
         showRest();
         watchSteadiness();
       } else showHeading();
+    },
+    (accuracy) => {
+      trust.push(now(), accuracy);
+      if (judge()) showRest();
     },
   );
 
@@ -543,13 +611,16 @@ export function createWindow(app: Adw.Application): Adw.ApplicationWindow {
   window.connect('map', seen);
   window.connect('unmap', seen);
   // not `close-request`: with a dialog open that closes only the dialog
-  window.connect('destroy', () => {
-    for (const id of [patience, again, steadyTimer]) if (id) GLib.source_remove(id);
-    patience = again = steadyTimer = 0;
+  const stop = () => {
+    for (const id of [patience, again, steadyTimer, trustTimer]) if (id) GLib.source_remove(id);
+    patience = again = steadyTimer = trustTimer = 0;
     visible = false;
     location.want(0);
     sensor.close();
-  });
+  };
+  window.connect('destroy', stop);
+  // with the last window the app ends, and that can come first
+  app.connect('shutdown', stop);
 
   showRest();
   testHooks(window, dial);
